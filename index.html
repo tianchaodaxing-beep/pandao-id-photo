@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-t="pageTitle">全球证件照工坊 · 本地护照与证件照制作</title>
+  <meta name="description" data-t="metaDesc" content="各国护照、签证与考证照片本地制作。照片不上传服务器，按国家规格校准头高与参考线，支持素墙换底与 4×6 寸 300 DPI 冲印拼版导出。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand-wrap">
+      <span class="logo-badge">PANDAO</span>
+      <div class="title-group">
+        <h1 data-t="appName">全球证件照工坊</h1>
+        <div class="sub" data-t="appSub">Passport &amp; ID Photo Workshop</div>
+      </div>
+    </div>
+    <div class="lang-selector">
+      <select id="langSelect" aria-label="Language Selector">
+        <option value="zh">中文 (简体)</option>
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="es">Español</option>
+        <option value="fr">Français</option>
+        <option value="de">Deutsch</option>
+        <option value="ru">Русский</option>
+        <option value="ar">العربية</option>
+        <option value="pt">Português</option>
+      </select>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h2 data-t="headline">各国护照与证件照，在你的设备本地做</h2>
+      <p data-t="tagline">照片只在浏览器本地处理，不上传服务器。选择目标国家规格，本地识别头顶与下巴校准头高（并支持手动拖线微调），导出高清单张或 4×6 寸 300 DPI 冲印拼版。</p>
+      <div class="badges">
+        <span class="badge" data-t="badgePrivacy">照片不上传</span>
+        <span class="badge" data-t="badgeOfficial">官方规格标定</span>
+        <span class="badge blue" data-t="badgePrint">4×6寸 300 DPI 冲印拼版</span>
+        <span class="badge" data-t="badgeWatermark">零水印免费用</span>
+      </div>
+    </section>
+
+    <div class="app-grid">
+      <!-- 左栏：输入与调整 -->
+      <div class="col-left">
+        <!-- 第 1 步：上传与选规格 -->
+        <section class="card">
+          <h3 data-t="step1Title">1. 上传照片与选择规格</h3>
+          <p class="sec-desc" data-t="step1Desc">上传正面清晰近照，或用摄像头拍摄。素墙纯色背景效果最好；杂背景或浅色衣服贴浅墙时，需用画笔手动修补或换素墙重拍。</p>
+
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" style="display:none">
+
+          <div class="drop-zone" id="dropZone">
+            <div class="drop-icon">📷</div>
+            <div class="btn-row">
+              <button class="btn primary" id="uploadBtn" data-t="uploadBtn">选择照片文件</button>
+              <button class="btn" id="cameraBtn" data-t="cameraBtn">打开摄像头拍摄</button>
+              <button class="btn sm" id="sampleBtn" data-t="samplePhotoBtn">载入内置示意图（非实拍）</button>
+            </div>
+            <div class="drop-tip" data-t="dragDropHint">支持 JPG / PNG / WebP 格式，也可将照片直接拖拽至此处</div>
+          </div>
+
+          <div class="form-group">
+            <label for="specSelect" data-t="chooseSpecLabel">目标证件规格：</label>
+            <select id="specSelect" class="spec-dropdown"></select>
+          </div>
+
+          <div class="risk-box" id="riskAlertBox">
+            <b data-t="risk_title">官方审核与拒签风险提示：</b>
+            <span id="riskText"></span>
+          </div>
+        </section>
+
+        <!-- 第 2 步：校准头高与换底 -->
+        <section class="card" id="editorCard" style="display:none">
+          <h3 data-t="step2Title">2. 校准头高与背景换色</h3>
+          <p class="sec-desc" data-t="step2Desc">拖动照片调整位置，核对头顶线与下巴带；自动定位不准或失败时，可点「手动拖线校准头高」直接拉红/橙两条线。</p>
+
+          <div class="sample-demo-notice" id="sampleDemoNotice" hidden data-t="sampleDemoNotice">
+            当前为内置示意图（非真人实拍），仅用于查看界面与参考线，请上传本人正面照片使用。
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="editorCanvas"></canvas>
+          </div>
+
+          <div class="head-calib-status" id="headCalibStatus"></div>
+
+          <div class="calibrate-bar" id="calibrateBar" hidden>
+            <button class="btn primary sm" id="applyLinesBtn" data-t="applyLinesBtn">按两条线对齐头高</button>
+            <button class="btn sm" id="exitCalibrateBtn" data-t="exitCalibrateBtn">完成拖线</button>
+          </div>
+
+          <div class="control-row">
+            <label data-t="zoomLabel">缩放：</label>
+            <input type="range" id="zoomSlider" min="5" max="500" value="100">
+            <span class="val" id="zoomVal">100%</span>
+          </div>
+
+          <div class="control-row">
+            <label data-t="rotateLabel">旋转校正：</label>
+            <input type="range" id="rotateSlider" min="-15" max="15" value="0" step="0.5">
+            <span class="val" id="rotateVal">0°</span>
+          </div>
+
+          <div class="btn-row" style="justify-content: flex-start; margin-bottom: 18px;">
+            <button class="btn sm" id="resetBtn" data-t="resetTransform">重测并校准头高</button>
+            <button class="btn sm" id="calibrateLinesBtn" data-t="calibrateLinesBtn">手动拖线校准头高</button>
+            <label style="display:flex; align-items:center; gap:6px; font-size:13.5px; cursor:pointer;">
+              <input type="checkbox" id="guideToggle" checked>
+              <span data-t="guideToggle">显示官方辅助参考线</span>
+            </label>
+          </div>
+
+          <!-- 美/英护照禁止换底提示 -->
+          <div class="bg-prohibit-notice" id="bgProhibitNotice" hidden></div>
+
+          <!-- 允许换底规格下的换底控制区 -->
+          <div id="bgReplaceControls">
+            <div class="form-group">
+              <label data-t="bgSectionTitle">背景颜色替换（素墙效果好，杂背景请配合画笔或换素墙重拍）：</label>
+              <div class="bg-btn-group" id="bgGroup">
+                <button class="bg-btn active" data-bg="white"><span class="color-dot" style="background:#fff"></span><span data-t="bg_white">纯白</span></button>
+                <button class="bg-btn" data-bg="light_grey"><span class="color-dot" style="background:#EAECEF"></span><span data-t="bg_light_grey">浅灰</span></button>
+                <button class="bg-btn" data-bg="cream"><span class="color-dot" style="background:#F7F6EC"></span><span data-t="bg_cream">米白</span></button>
+                <button class="bg-btn" data-bg="blue"><span class="color-dot" style="background:#3B82F6"></span><span data-t="bg_blue">淡蓝</span></button>
+                <button class="bg-btn" data-bg="dark_blue"><span class="color-dot" style="background:#1D4ED8"></span><span data-t="bg_dark_blue">深蓝</span></button>
+                <button class="bg-btn" data-bg="red"><span class="color-dot" style="background:#DC2626"></span><span data-t="bg_red">红色</span></button>
+                <button class="bg-btn" data-bg="transparent"><span class="color-dot" style="background:transparent; border-style:dashed;"></span><span data-t="bg_transparent">透明</span></button>
+              </div>
+            </div>
+
+            <div class="control-row cutout-row">
+              <button class="btn secondary sm" id="smartCutoutBtn" data-t="smartCutoutBtn">一键抠图换底</button>
+              <button class="btn sm" id="manualBrushBtn" data-t="manualBrushBtn">微调画笔 / 擦除</button>
+            </div>
+
+            <div class="control-row">
+              <label data-t="toleranceLabel">识别灵敏度：</label>
+              <input type="range" id="toleranceSlider" min="10" max="80" value="32">
+              <span class="val" id="toleranceVal">32</span>
+            </div>
+
+            <div class="control-row">
+              <label data-t="featherLabel">边缘羽化平滑：</label>
+              <input type="range" id="featherSlider" min="0" max="6" value="2" step="1">
+              <span class="val" id="featherVal">2px</span>
+            </div>
+
+            <div class="brush-panel" id="brushPanel" style="display:none">
+              <div class="btn-row" style="justify-content:flex-start; margin-bottom:10px;">
+                <button class="btn sm active-mode" id="brushKeepBtn" data-t="brushKeep">保留人像</button>
+                <button class="btn sm" id="brushEraseBtn" data-t="brushErase">擦除背景</button>
+              </div>
+              <div class="control-row" style="margin-bottom:0;">
+                <label data-t="brushSize">画笔大小：</label>
+                <input type="range" id="brushSizeSlider" min="8" max="60" value="24">
+                <span class="val" id="brushSizeVal">24px</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右栏：预览与一键导出 -->
+      <div class="col-right">
+        <section class="card" id="previewCard" style="display:none">
+          <h3 data-t="step3Title">3. 预览与一键导出</h3>
+          <p class="sec-desc" data-t="step3Desc">查看单张效果与 4×6 寸 300 DPI 标准相纸冲印拼版。</p>
+
+          <div class="preview-single-wrap">
+            <div id="previewSingleTitle" style="font-weight:600; font-size:13.5px; margin-bottom:8px;">单张规格预览</div>
+            <canvas id="singleCanvas"></canvas>
+          </div>
+
+          <div class="sheet-wrap">
+            <div id="previewSheetTitle" style="font-weight:600; font-size:13.5px; margin-bottom:8px;">4×6 寸冲印拼版（300 DPI）</div>
+            <canvas id="sheetCanvas"></canvas>
+          </div>
+
+          <div class="cost-box" data-t="costCompare">
+            导出为标准 4×6 寸（1800×1200 px，300 DPI）相纸拼版，带外侧裁切参考线，可直接用家用照片打印机或门店自助相片机冲印。
+          </div>
+
+          <div class="export-btns">
+            <button class="btn primary" id="downloadSingleJpg" data-t="downloadSingleJpg">下载单张高清 JPG</button>
+            <button class="btn" id="downloadSinglePng" data-t="downloadSinglePng">下载单张透明 PNG</button>
+            <button class="btn secondary" id="downloadSheetJpg" data-t="downloadSheetJpg">下载 4×6 寸冲印拼版 JPG</button>
+            <button class="btn" id="printBtn" data-t="printDirectBtn">直接调用打印机冲印</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- 美/英规格换背景强免责确认弹窗 -->
+  <div class="risk-modal-backdrop" id="bgRiskModal" role="dialog" aria-modal="true" aria-labelledby="bgRiskModalTitle" hidden>
+    <div class="risk-modal-dialog">
+      <div class="risk-modal-badge">!</div>
+      <h3 id="bgRiskModalTitle" data-t="bgRiskModalTitle">换背景可能导致退件或拒签</h3>
+      <p class="risk-modal-body" id="bgRiskModalBody"></p>
+      <div class="risk-modal-actions">
+        <button type="button" class="btn primary" id="bgRiskCancelBtn" data-t="bgRiskModalCancel">取消，保持原背景仅裁剪</button>
+        <button type="button" class="btn danger" id="bgRiskConfirmBtn" data-t="bgRiskModalConfirm">我已知晓风险，仍要换背景</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="specs.js"></script>
+  <script src="i18n.js"></script>
+  <script src="engine.js"></script>
+  <script src="face-detector.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

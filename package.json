@@ -1,0 +1,11 @@
+{
+  "name": "pandao-id-photo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "全球证件照工坊 · 护照、签证与证件照片本地制作，4x6寸相纸冲印排版。人脸不离开设备。",
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "start": "node serve.cjs",
+    "test": "node --test tests/specs.test.cjs tests/i18n.test.cjs tests/engine.test.cjs tests/head_alignment.test.cjs"
+  }
+}
